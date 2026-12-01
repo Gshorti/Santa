@@ -18,6 +18,12 @@ services:
 
       command: >
         sh -c "oscript Сервер.os"
+      healthcheck:
+        test: ["CMD-SHELL", "timeout 2 bash -c 'exec 3<>/dev/tcp/127.0.0.1/4444' || exit 1"]
+        interval: 10s
+        timeout: 5s
+        retries: 5
+        start_period: 60s
       depends_on:
         db:
           condition: service_healthy
@@ -41,26 +47,31 @@ services:
       depends_on:
         db:
           condition: service_healthy
+        user-service:
+          condition: service_healthy
 
   distribution:
-        build:
-          context: ./distribution
-        restart: always
-        volumes:
-          - ./distribution:/distribution
-        environment:
-          - DB_HOST=db
-          - DB_NAME=${DB_NAME}
-          - DB_USER=${DB_USER}
-          - DB_PASS=${DB_PASS}
-          - DB_PORT=5432
-          - BOT_TOKEN=${TOKEN}
+      build:
+        context: ./distribution
+      restart: always
+      volumes:
+        - ./distribution:/distribution
+      environment:
+        - DB_HOST=db
+        - DB_NAME=${DB_NAME}
+        - DB_USER=${DB_USER}
+        - DB_PASS=${DB_PASS}
+        - DB_PORT=5432
+        - BOT_TOKEN=${TOKEN}
 
-        command: >
-          sh -c "oscript Распределение.os"
-        depends_on:
-          db:
-            condition: service_healthy
+      command: >
+        sh -c "oscript Распределение.os"
+      depends_on:
+        db:
+          condition: service_healthy
+        user-service:
+          condition: service_healthy
+
   db:
     image: postgres:17-alpine
     restart: always

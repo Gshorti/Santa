@@ -27,4 +27,12 @@ CREATE TABLE IF NOT EXISTS exchange_members (
     PRIMARY KEY (exchange_id, user_id)
 );
 
+CREATE TABLE IF NOT EXISTS wishlists (
+    user_id BIGINT NOT NULL,
+    group_id BIGINT NOT NULL,
+    text TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (group_id, user_id)
+
+);
+
 CREATE INDEX IF NOT EXISTS exchange_members_user_idx ON exchange_members (user_id);
