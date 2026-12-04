@@ -20,21 +20,37 @@
 Функция СоздатьИлиОбновить(Пользователь) Экспорт
     Соединение = НовоеСоединение();
     Попытка
-        Запрос = Новый Запрос();
-        Запрос.УстановитьСоединение(Соединение);
-        Запрос.Текст = "INSERT INTO users (id, first_name, last_name, username, photo_url)
-            |VALUES (@id, @first_name, @last_name, @username, @photo_url)
-            |ON CONFLICT (id) DO UPDATE SET
-            |first_name = EXCLUDED.first_name,
-            |last_name  = EXCLUDED.last_name,
-            |username   = EXCLUDED.username,
-            |photo_url  = EXCLUDED.photo_url";
-        Запрос.УстановитьПараметр("id", Пользователь["id"]);
-        Запрос.УстановитьПараметр("first_name", Пользователь["first_name"]);
-        Запрос.УстановитьПараметр("last_name", Пользователь["last_name"]);
-        Запрос.УстановитьПараметр("username", Пользователь["username"]);
-        Запрос.УстановитьПараметр("photo_url", Пользователь["photo_url"]);
-        Запрос.ВыполнитьКоманду();
+        Если Пользователь["photo_url"] <> "" Тогда
+            Запрос = Новый Запрос();
+            Запрос.УстановитьСоединение(Соединение);
+            Запрос.Текст = "INSERT INTO users (id, first_name, last_name, username, photo_url)
+                |VALUES (@id, @first_name, @last_name, @username, @photo_url)
+                |ON CONFLICT (id) DO UPDATE SET
+                |first_name = EXCLUDED.first_name,
+                |last_name  = EXCLUDED.last_name,
+                |username   = EXCLUDED.username,
+                |photo_url  = EXCLUDED.photo_url";
+            Запрос.УстановитьПараметр("id", Пользователь["id"]);
+            Запрос.УстановитьПараметр("first_name", Пользователь["first_name"]);
+            Запрос.УстановитьПараметр("last_name", Пользователь["last_name"]);
+            Запрос.УстановитьПараметр("username", Пользователь["username"]);
+            Запрос.УстановитьПараметр("photo_url", Пользователь["photo_url"]);
+            Запрос.ВыполнитьКоманду();
+        Иначе
+            Запрос = Новый Запрос();
+            Запрос.УстановитьСоединение(Соединение);
+            Запрос.Текст = "INSERT INTO users (id, first_name, last_name, username, photo_url)
+                |VALUES (@id, @first_name, @last_name, @username, @photo_url)
+                |ON CONFLICT (id) DO UPDATE SET
+                |first_name = EXCLUDED.first_name,
+                |last_name  = EXCLUDED.last_name,
+                |username   = EXCLUDED.username";
+            Запрос.УстановитьПараметр("id", Пользователь["id"]);
+            Запрос.УстановитьПараметр("first_name", Пользователь["first_name"]);
+            Запрос.УстановитьПараметр("last_name", Пользователь["last_name"]);
+            Запрос.УстановитьПараметр("username", Пользователь["username"]);
+            Запрос.ВыполнитьКоманду();
+        КонецЕсли;
 
         Запрос2 = Новый Запрос();
         Запрос2.УстановитьСоединение(Соединение);
