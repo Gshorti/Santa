@@ -222,7 +222,7 @@
         |WHERE m.exchange_id = e.id
         |  AND e.id = @exchange_id
         |  AND m.user_id = @target_user_id
-        |  AND NOT e.is_selected_gifters
+        |  AND (NOT e.is_selected_gifters OR e.is_ended)
         |  AND m.user_id <> e.admin_id
         |  AND (m.user_id = @user_id OR e.admin_id = @user_id)
         |RETURNING (m.user_id = e.admin_id) AS res;";
@@ -349,4 +349,26 @@
         КонецПопытки;
         ВызватьИсключение;
     КонецПопытки;
+КонецФункции
+
+Функция ПолучитьСписок(ИдГ, Идп) Экспорт
+    Соединение = НовоеСоединение();
+    Попытка
+        Запрос = Новый Запрос();
+        Запрос.УстановитьСоединение();
+        Запрос.Текст = "SELECT text FROM wishlists WHERE user_id=@user_id, group_id=@group_id";
+        Запрос.УстановитьПараметр("user_id", ИдП);
+        Запрос.УстановитьПараметр("group_id", ИдГ);
+        Для Каждого Список Из Запрос.Выполнить().Выгрузить() Цикл
+            Соединение.Закрыть();
+            Возврат Список.text;
+        КонецЦикла;
+    Исключение
+        Попытка
+            Соединение.Закрыть();
+        Исключение
+        КонецПопытки;
+        ВызватьИсключение;
+    КонецПопытки;
+
 КонецФункции
